@@ -1,0 +1,140 @@
+<div class="switcher" aria-label="Tracking mode">
+  <a href="#operator">Site control</a><a href="#delivery">Safety tests</a
+  ><a href="#logs">Route viewer</a>
+</div>
+{{operator}}
+<section id="delivery" hidden>
+  <div class="desk">
+    <div class="mapbox">{{map}}</div>
+    <div class="dispatch">
+      <div class="unit">
+        <img src="/assembly.png" alt="" />
+        <div>
+          <div class="eyebrow">Simulated carrier</div>
+          <h2>Tracked base</h2>
+        </div>
+      </div>
+      <label for="zone">Delivery point</label
+      ><select class="form-select" id="zone">
+        <option>Zone A — Concrete crew</option>
+        <option>Zone B — Rebar crew</option>
+      </select>
+      <div class="actions">
+        <button class="action primary" id="run">Start delivery</button
+        ><button class="action" id="reset">
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#rotate-ccw" />
+          </svg>
+          Reset
+        </button>
+      </div>
+      <label for="fault">Safety test</label
+      ><select id="fault" class="form-select">
+        <option>Obstacle in path</option>
+        <option>Stale command</option>
+        <option>Sensor timing mismatch</option>
+        <option>Tilt limit exceeded</option>
+        <option>Motion permit lost</option>
+      </select>
+      <p id="rule"></p>
+      <button class="textlink" id="block" disabled>Simulate obstacle</button>
+    </div>
+  </div>
+  <p class="note">
+    Illustrative route and timing. The carrier stops when you leave this page.
+    No hardware is connected.
+  </p>
+  <div class="loghead">
+    <h2>Session events</h2>
+    <button id="export" class="textlink" disabled>
+      <svg class="icon" aria-hidden="true">
+        <use href="/icons.svg#arrow-down" />
+      </svg>
+      Export CSV
+    </button>
+  </div>
+  <div class="events" id="events" role="log"></div>
+</section>
+<section id="logs" hidden>
+  <div class="desk">
+    <div class="plot">
+      <div id="empty">
+        <svg class="icon" aria-hidden="true">
+          <use href="/icons.svg#route" />
+        </svg>
+        <h2>Plot a recorded route</h2>
+        <p>Open a position log to trace the robot’s path.</p>
+      </div>
+      <svg
+        id="trace"
+        viewBox="0 0 580 340"
+        role="img"
+        aria-label="Recorded XY route, positive Y upwards"
+        hidden
+      >
+        <polyline id="trail" fill="none" stroke="#979992" stroke-width="2" />
+        <polyline
+          id="travelled"
+          fill="none"
+          stroke="#ff691c"
+          stroke-width="3"
+        />
+        <circle
+          id="origin"
+          r="8"
+          fill="#20211f"
+          stroke="white"
+          stroke-width="3"
+        />
+        <circle
+          id="location"
+          r="7"
+          fill="#ff691c"
+          stroke="white"
+          stroke-width="2"
+        />
+      </svg>
+      <div class="scrub" hidden>
+        <output id="sample"></output
+        ><input
+          id="cursor"
+          type="range"
+          aria-label="Position sample"
+          min="0"
+          value="0"
+        />
+      </div>
+    </div>
+    <div class="dispatch">
+      <div class="eyebrow">Local file</div>
+      <h2>Position log</h2>
+      <p>
+        Choose a CSV with one position per row. Use elapsed time in seconds and
+        X and Y in metres, in a single coordinate frame.
+      </p>
+      <p>Required header <code>t,x,y</code></p>
+      <input
+        type="file"
+        accept=".csv,text/csv"
+        id="upload"
+        aria-label="Open position CSV"
+      />
+      <p id="feedback" role="status">Your file stays in this browser.</p>
+      <dl id="measurements" class="specsheet" hidden>
+        <div>
+          <dt>Total path length</dt>
+          <dd id="length"></dd>
+        </div>
+        <div>
+          <dt>End-to-start gap</dt>
+          <dd id="gap"></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+  <p class="note">
+    Distance sums straight segments between samples. The report gives replay
+    totals without raw coordinates.
+    <a href="/research/">View the published results ↗</a>
+  </p>
+</section>

@@ -1,0 +1,180 @@
+<div class="switcher" aria-label="Engineering topics">
+  <a href="#command">Motion control</a><a href="#model">Software model</a
+  ><a href="#sensors">Sensors</a>
+</div>
+<section id="command" class="study">
+  <div>
+    <h2>Who can move the robot?</h2>
+    <p>
+      Follow a proposed command from a camera observation to the final motor
+      command. Select a stage to inspect its checks.
+    </p>
+    <div class="guards">{{guards}}</div>
+  </div>
+  <div class="techbox dark">
+    <div class="kicker"><i></i> Model calculation</div>
+    <h2>Stopping distance</h2>
+    <p>
+      The report uses a straight-line example to show how far the model travels
+      while reacting and braking.
+    </p>
+    <dl class="specsheet">
+      <div>
+        <dt>Speed, v</dt>
+        <dd>0.1 m/s</dd>
+      </div>
+      <div>
+        <dt>Reaction time, t</dt>
+        <dd>0.25 s</dd>
+      </div>
+      <div>
+        <dt>Deceleration, a</dt>
+        <dd>0.5 m/s²</dd>
+      </div>
+    </dl>
+    <div class="equation">vt + v² / (2a) <strong>0.035 m</strong></div>
+    <p>
+      0.025 m of reaction travel plus 0.010 m of braking travel. This example
+      excludes footprint geometry and safety margins.
+    </p>
+    <a
+      class="textlink"
+      target="_blank"
+      rel="noopener"
+      href="/report.pdf#page=35"
+      >§5.2 · Worked example ↗</a
+    >
+  </div>
+</section>
+<section id="model" class="study">
+  <div>
+    <h2>Tracked software model</h2>
+    <p>
+      The ROS 2 model uses a compact chassis. Nav2 checks a wider footprint when
+      planning routes. These parameters belong to the software prototype.
+    </p>
+    <dl class="specsheet">
+      <div>
+        <dt>Chassis</dt>
+        <dd>0.28 × 0.20 × 0.12 m</dd>
+      </div>
+      <div>
+        <dt>Body mass parameter</dt>
+        <dd>6 kg</dd>
+      </div>
+      <div>
+        <dt>Drive separation</dt>
+        <dd>0.25 m</dd>
+      </div>
+      <div>
+        <dt>Sprocket radius</dt>
+        <dd>0.06 m</dd>
+      </div>
+      <div>
+        <dt>Nominal clearance</dt>
+        <dd>0.04 m</dd>
+      </div>
+      <div>
+        <dt>Nav2 footprint</dt>
+        <dd>0.28 × 0.30 m</dd>
+      </div>
+    </dl>
+    <a
+      class="textlink source"
+      target="_blank"
+      rel="noopener"
+      href="/report.pdf#page=26"
+      >§4.4 · Xacro parameters ↗</a
+    >
+  </div>
+  <figure>
+    <a target="_blank" rel="noopener" href="/frames.png"
+      ><img
+        src="/frames.png"
+        alt="Transform ownership from map to sensor frames"
+    /></a>
+    <figcaption>Figure 4.1 · ROS 2 coordinate frames</figcaption>
+  </figure>
+</section>
+<section id="sensors" class="study">
+  <div>
+    <h2>Sensor placement</h2>
+    <p>
+      These approximate heights come from the software description. The team
+      still needs to measure the mounting positions on the physical build.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Sensor</th>
+          <th>Height</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>2D LiDAR</th>
+          <td>0.18 m</td>
+          <td>Planar mapping</td>
+        </tr>
+        <tr>
+          <th>RGB camera</th>
+          <td>0.13 m</td>
+          <td>Viewpoint selection</td>
+        </tr>
+        <tr>
+          <th>MPU6050 IMU</th>
+          <td>0.10 m</td>
+          <td>Attitude and yaw rate</td>
+        </tr>
+        <tr>
+          <th>VL53L0X ToF</th>
+          <td>0.11 m</td>
+          <td>Low obstacles</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">
+      The time-of-flight sensor points roughly 35° down. Its narrow beam leaves
+      gaps in coverage.
+    </p>
+    <a
+      class="textlink source"
+      target="_blank"
+      rel="noopener"
+      href="/report.pdf#page=26"
+      >§4.4 and §4.8 · Sensor configuration ↗</a
+    >
+  </div>
+  <div class="techbox dark">
+    <div class="kicker"><i></i> State estimation</div>
+    <h2>Where is the robot?</h2>
+    <p>
+      Wheel encoders estimate travel. A gyroscope helps track turns. Track slip
+      can overstate the distance travelled, and gyro bias can accumulate during
+      turns.
+    </p>
+    <dl class="specsheet">
+      <div>
+        <dt>Prototype launch</dt>
+        <dd>30 Hz EKF</dd>
+      </div>
+      <div>
+        <dt>Isaac classical setup</dt>
+        <dd>50 Hz UKF</dd>
+      </div>
+    </dl>
+    <p>
+      These filters estimate local movement. SLAM Toolbox corrects the robot’s
+      position relative to the map. The physical launch profile leaves Nav2 off
+      by default.
+    </p>
+    <a
+      class="textlink"
+      target="_blank"
+      rel="noopener"
+      href="/report.pdf#page=26"
+      >§4.3–4.6 · Launch profiles ↗</a
+    >
+  </div>
+</section>

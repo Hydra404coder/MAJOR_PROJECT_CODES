@@ -1,0 +1,182 @@
+<section id="operator">
+  <div class="opgrid">
+    <div class="monitor">
+      <div class="camhead">
+        <span id="connection">Starting…</span>
+        <div id="cameras">
+          <button data-view="follow" aria-pressed="true">Follow</button
+          ><button data-view="front">Onboard</button
+          ><button data-view="over">Site</button>
+        </div>
+        <button id="enlarge" title="Expand console" aria-label="Expand console">
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#scan" />
+          </svg>
+        </button>
+      </div>
+      <div class="feed">
+        <canvas
+          id="viewport"
+          aria-label="3D simulated construction site. Drag to orbit the follow camera."
+        ></canvas>
+        <canvas
+          id="mini"
+          width="320"
+          height="252"
+          aria-label="Site map with robot and planned route"
+        ></canvas>
+        <span id="badge">3D SIMULATION</span>
+        <span id="bearing" hidden
+          ><svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#arrow-up" /></svg
+          ><span></span
+        ></span>
+        <span
+          id="clearance"
+          title="Nearest gap outside the turning radius"
+        ></span>
+        <div id="overlay" hidden></div>
+      </div>
+      <div class="telemetry">
+        <div><span>Drive</span><b id="driveMode">—</b></div>
+        <div><span>Speed</span><b id="velocity">—</b></div>
+        <div><span>Travel</span><b id="distance">—</b></div>
+        <div><span>Deck</span><b id="deck">—</b></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="rowbar">
+        <h2>Site control</h2>
+        <button id="estop">
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#square" />
+          </svg>
+          E-stop
+        </button>
+      </div>
+      <div id="stateLine" role="status"></div>
+      <div class="pickers">
+        <label
+          >Cargo<select id="cargo">
+            <option>Tool cases</option>
+            <option>Brick pallet</option>
+            <option>Pipe bundle</option>
+          </select></label
+        >
+        <label
+          >Drop-off<select id="destination">
+            <option value="A">A · Concrete</option>
+            <option value="B">B · Rebar</option>
+          </select></label
+        >
+      </div>
+      <div class="mission">
+        <button class="action primary" id="dispatch">Start delivery</button
+        ><button id="take">Take control</button>
+      </div>
+      <div class="pilot">
+        <div>
+          <button
+            id="precision"
+            aria-pressed="false"
+            title="Toggle slower driving and steering for docking"
+          >
+            Precision
+          </button>
+          <p>Hold WASD or arrows.<br />Release to stop.</p>
+          <button id="handle">Load pallet</button>
+        </div>
+        <div class="dpad">
+          <button data-key="w" aria-label="Forward">
+            <svg class="icon" aria-hidden="true">
+              <use href="/icons.svg#arrow-up" />
+            </svg></button
+          ><button data-key="a" aria-label="Turn left">
+            <svg class="icon" aria-hidden="true">
+              <use href="/icons.svg#arrow-left" />
+            </svg></button
+          ><button data-key="s" aria-label="Reverse">
+            <svg class="icon" aria-hidden="true">
+              <use href="/icons.svg#arrow-down" />
+            </svg></button
+          ><button data-key="d" aria-label="Turn right">
+            <svg class="icon" aria-hidden="true">
+              <use href="/icons.svg#arrow-right" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="rowbar">
+        <button class="textlink" id="openPlan">
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#route" />
+          </svg>
+          AI mission planner</button
+        ><button id="simReset">
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#rotate-ccw" />
+          </svg>
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="opnote">
+    <span
+      >Simulated site · No hardware connected. Drag to orbit. Space triggers an
+      emergency stop.</span
+    ><button id="savePath" class="textlink">
+      <svg class="icon" aria-hidden="true">
+        <use href="/icons.svg#arrow-down" />
+      </svg>
+      Export route
+    </button>
+  </div>
+  <div class="loghead">
+    <h2>Mission log</h2>
+    <button class="textlink" id="saveLog">
+      <svg class="icon" aria-hidden="true">
+        <use href="/icons.svg#arrow-down" />
+      </svg>
+      Export events
+    </button>
+  </div>
+  <div id="missionEvents" class="events"></div>
+  <dialog id="planDialog" aria-labelledby="planTitle">
+    <div class="rowbar">
+      <h2 id="planTitle">AI mission planner</h2>
+      <button id="closePlan" aria-label="Close planner">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#x" /></svg>
+      </button>
+    </div>
+    <p>
+      Describe a delivery. Choose tools, bricks or pipes for the concrete crew
+      (A) or the rebar crew (B).
+    </p>
+    <form id="planForm">
+      <textarea
+        id="task"
+        placeholder="Bring a pallet of bricks to the rebar crew"
+        required
+        maxlength="350"
+      ></textarea>
+      <div class="rowbar">
+        <button type="button" id="voiceTask">
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#mic" />
+          </svg>
+          Dictate</button
+        ><button class="action primary" id="propose">
+          Build plan
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#arrow-right" />
+          </svg>
+        </button>
+      </div>
+    </form>
+    <div id="preview" role="status"></div>
+    <button class="action primary" id="approve" hidden>
+      Confirm & dispatch
+    </button>
+  </dialog>
+</section>

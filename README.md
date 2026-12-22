@@ -27,6 +27,20 @@
 
 ---
 
+## Construction site simulator
+
+Open [LEENA Jobsite](apps/leena-jobsite) for the six-page project presentation and 3D construction site. Dispatch a delivery, take manual control, and export the route for inspection. The simulation runs in the browser without credentials.
+
+From the repository root, use Node.js 22.13 or later.
+
+```bash
+cd apps/leena-jobsite
+npm ci
+npm start
+```
+
+Open [localhost:3000](http://localhost:3000). For Netlify, set the base directory to `apps/leena-jobsite` and follow the [hosting instructions](apps/leena-jobsite#hosting-on-netlify).
+
 ## The idea
 
 A robot should be easy to understand before you ask it to move.
@@ -157,6 +171,7 @@ MAJOR_PROJECT_CODES/
 │   ├── tests/             # Unit and browser tests
 │   ├── .env.example       # Optional provider configuration
 │   └── README.md          # Detailed operating and deployment notes
+├── apps/leena-jobsite/    # Construction simulator, project site and Netlify functions
 ├── docs/assets/           # README artwork
 └── Tracked_Robotic_Platform_Project_Report.pdf
 ```
@@ -189,7 +204,7 @@ npm start
 
 Unit tests exercise mission completion, fault handling, manual motion, docking, proposal validation, and persistence. Browser tests cover responsive layouts, driving controls, mission recovery, and mocked provider failures. Real provider responses and microphone playback need separate checks with configured credentials and a supported browser.
 
-The repository currently has no lockfile. `npm install` generates one; review and commit it when establishing a reproducible dependency baseline.
+The Next.js app in `apps/leena` currently has no lockfile. `npm install` generates one; review and commit it when establishing a reproducible dependency baseline.
 
 ## Put it on Vercel
 

@@ -1,0 +1,85 @@
+<div class="plan">
+  <svg
+    viewBox="0 0 580 360"
+    role="img"
+    aria-label="Illustrative overhead site plan. A tracked robot leaves the material store and follows the highlighted route to a selected work zone."
+  >
+    <defs>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#ffffff14" />
+      </pattern>
+      <pattern
+        id="hatch"
+        width="9"
+        height="9"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(45)"
+      >
+        <path d="M0 0V9" stroke="#454746" stroke-width="5" />
+      </pattern>
+    </defs>
+    <rect width="580" height="360" fill="url(#grid)" />
+    <g stroke="#686964" fill="url(#hatch)">
+      <path
+        d="M35 35H190V120H35Z M255 130H380V230H255Z M255 310H380V333H255Z M35 245H190V325H35Z"
+      />
+      <path d="M255 35h125v32H255Z" />
+    </g>
+    <g fill="#292b29" stroke="#aaa" stroke-dasharray="4 5">
+      <rect x="18" y="145" width="150" height="70" />
+      <rect x="457" y="22" width="100" height="107" />
+      <rect x="457" y="233" width="100" height="106" />
+    </g>
+    <path
+      d="M65 180H220V98H507M220 180V280H507"
+      fill="none"
+      stroke="#777"
+      stroke-dasharray="6 7"
+      stroke-width="2"
+    />
+    <path
+      id="line"
+      d="M65 180H220V98H507"
+      fill="none"
+      stroke="#ff711d"
+      stroke-width="4"
+      stroke-dasharray="9 5"
+    />
+    <g fill="white" font-size="17" font-weight="600" text-anchor="middle">
+      <text x="118" y="165">Store</text>
+      <text x="507" y="55">Zone A</text>
+      <text x="507" y="318">Zone B</text>
+    </g>
+    <g fill="#151515" stroke="#ff721e" stroke-width="4">
+      <circle cx="507" cy="98" r="8" />
+      <circle cx="507" cy="280" r="8" />
+    </g>
+    <g id="carrier" transform="translate(65 180)">
+      <rect
+        x="-18"
+        y="-14"
+        width="36"
+        height="28"
+        rx="4"
+        fill="#121212"
+        stroke="white"
+      />
+      <path d="M-16 -9H16M-16 9H16" stroke="#ff721e" stroke-width="5" />
+      <path fill="white" d="M-4 -6L6 0L-4 6Z" />
+    </g>
+    <circle
+      id="hazard"
+      cx="65"
+      cy="180"
+      r="28"
+      stroke="#ff6547"
+      stroke-width="3"
+      fill="none"
+      visibility="hidden"
+    />
+  </svg>
+  <div class="planbar">
+    <b id="status" role="status">Ready at store</b><span id="progress">0%</span>
+  </div>
+  <progress value="0" max="100" aria-label="Round trip progress"></progress>
+</div>

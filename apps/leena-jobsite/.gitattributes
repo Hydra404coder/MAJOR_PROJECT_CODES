@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.jpeg binary
+*.webp binary
+*.woff2 binary
+*.pdf binary
+public/agency.css linguist-vendored
+public/agency.js linguist-vendored
+public/bootstrap.js linguist-vendored

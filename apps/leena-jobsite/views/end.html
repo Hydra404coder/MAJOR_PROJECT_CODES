@@ -1,0 +1,77 @@
+<aside
+  class="offcanvas offcanvas-end"
+  id="assistant"
+  tabindex="-1"
+  aria-labelledby="askTitle"
+>
+  <div class="offcanvas-header">
+    <h3 id="askTitle">
+      <svg class="icon" aria-hidden="true">
+        <use href="/icons.svg#audio-lines" />
+      </svg>
+      Ask LEENA
+    </h3>
+    <button
+      class="round"
+      data-bs-dismiss="offcanvas"
+      aria-label="Close assistant"
+    >
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#x" /></svg>
+    </button>
+  </div>
+  <div class="offcanvas-body" id="chat">
+    <p>Ask about the robots, test results or proposed construction tasks.</p>
+    <div id="suggestions">
+      <button>
+        How do the two robots differ?
+        <svg class="icon" aria-hidden="true">
+          <use href="/icons.svg#arrow-up-right" />
+        </svg></button
+      ><button>
+        Has the 100 kg payload been tested?
+        <svg class="icon" aria-hidden="true">
+          <use href="/icons.svg#arrow-up-right" />
+        </svg></button
+      ><button>
+        How does the safety stop work?
+        <svg class="icon" aria-hidden="true">
+          <use href="/icons.svg#arrow-up-right" />
+        </svg>
+      </button>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+  </div>
+  <div class="compose">
+    <div class="voiceLine">
+      <div id="notice" role="status"></div>
+      <button id="cancelVoice" hidden>Cancel</button>
+    </div>
+    <form id="question">
+      <button
+        type="button"
+        class="round"
+        id="mic"
+        aria-label="Record question"
+        title="Record question"
+      >
+        <svg class="icon" aria-hidden="true">
+          <use href="/icons.svg#mic" />
+        </svg></button
+      ><input
+        aria-label="Project question"
+        placeholder="Ask a question…"
+        required
+        maxlength="600"
+        autocomplete="off"
+      /><button class="round primary" id="send" aria-label="Send question">
+        <svg class="icon" aria-hidden="true">
+          <use href="/icons.svg#send" />
+        </svg>
+      </button>
+    </form>
+    <label class="speakOption"
+      ><input id="speakOption" type="checkbox" checked /> Read voice replies
+      aloud</label
+    >
+  </div>
+</aside>

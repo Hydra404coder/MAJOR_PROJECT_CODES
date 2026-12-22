@@ -1,0 +1,35 @@
+<div
+  class="modal fade"
+  id="drawing"
+  tabindex="-1"
+  aria-labelledby="drawingTitle"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="drawingTitle">Drawings</h3>
+        <button class="round" data-bs-dismiss="modal" aria-label="Close">
+          <svg class="icon" aria-hidden="true">
+            <use href="/icons.svg#x" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <img id="cad" alt="" />
+        <div class="d-flex align-items-center justify-content-between">
+          <button class="round" id="back" aria-label="Previous drawing">
+            <svg class="icon" aria-hidden="true">
+              <use href="/icons.svg#arrow-left" />
+            </svg></button
+          ><span id="view" aria-live="polite"></span
+          ><button class="round" id="forward" aria-label="Next drawing">
+            <svg class="icon" aria-hidden="true">
+              <use href="/icons.svg#arrow-right" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
