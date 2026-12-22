@@ -32,7 +32,7 @@ Open http://localhost:3000. Manual missions work without any credentials. Add ke
 
 ## Vercel
 
-1. Commit this app alongside your teammates' files. No Git repository was available in the local workspace at implementation time.
+1. Use the [project repository](https://github.com/Zaidnaz/MAJOR_PROJECT_CODES). The root [README](../../README.md) introduces the project and credits the team.
 2. Import the repository into Vercel. Set **Root Directory** to **apps/leena**, framework to **Next.js**, and Node.js to **22.x**.
 3. Add `OPENAI_API_KEY`, `OPENAI_MODEL`, and `SARVAM_API_KEY` as server environment variables. Optional Sarvam overrides are listed in `.env.example`.
 4. Build command: `npm run build`. Install command: `npm install`.
