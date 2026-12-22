@@ -1,13 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import {
-  Check,
-  ChevronDown,
-  Layers,
-  Map,
-  ShieldCheck,
-  UserRound,
-} from "lucide-react";
+import { Check, ChevronDown, Map, ShieldCheck, UserRound } from "lucide-react";
 import { scenes, type SceneId } from "@/lib/engine";
 export function RoleSwitch({
   admin,
@@ -18,15 +11,70 @@ export function RoleSwitch({
 }) {
   return (
     <div className="role-switch" role="group" aria-label="Workspace role">
-      <button aria-pressed={!admin} onClick={() => onChange(false)}>
-        <UserRound size={13} />
-        <span>User</span>
+      <button
+        aria-label="User"
+        aria-pressed={!admin}
+        onClick={() => onChange(false)}
+      >
+        <UserRound size={16} />
+        <span>
+          User<small>Run missions</small>
+        </span>
       </button>
-      <button aria-pressed={admin} onClick={() => onChange(true)}>
-        <ShieldCheck size={13} />
-        <span>Admin</span>
+      <button
+        aria-label="Admin"
+        aria-pressed={admin}
+        onClick={() => onChange(true)}
+      >
+        <ShieldCheck size={16} />
+        <span>
+          Admin<small>Manage &amp; test</small>
+        </span>
       </button>
     </div>
+  );
+}
+export function WorkspaceMode({
+  admin,
+  onAction,
+}: {
+  admin: boolean;
+  onAction(): void;
+}) {
+  const Icon = admin ? ShieldCheck : UserRound;
+  return (
+    <section className="workspace-mode" aria-label="Current workspace mode">
+      <div className="workspace-mode-icon">
+        <Icon size={25} />
+      </div>
+      <div className="workspace-mode-copy">
+        <span className="mode-label">{admin ? "ADMIN MODE" : "USER MODE"}</span>
+        <h2>{admin ? "Configure. Manage. Test." : "Plan. Drive. Explore."}</h2>
+        <p>
+          {admin
+            ? "Manage stations, choose available missions, and test fault recovery. Changes apply to the shared workspace."
+            : "Run missions, drive the robot, and review your activity. Workspace configuration lives in Admin mode."}
+        </p>
+        <div
+          className="mode-capabilities"
+          aria-label={admin ? "Admin capabilities" : "User capabilities"}
+        >
+          {(admin
+            ? ["Station setup", "Mission availability", "Fault testing"]
+            : ["Mission planning", "Live driving", "Activity reports"]
+          ).map((item) => (
+            <span key={item}>
+              <Check size={12} />
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+      <button className="button mode-action" onClick={onAction}>
+        {admin ? "Return to user view" : "Explore missions"}
+        <ChevronDown size={15} className="mode-action-arrow" />
+      </button>
+    </section>
   );
 }
 export default function WorkspaceSwitcher({
@@ -66,13 +114,13 @@ export default function WorkspaceSwitcher({
         aria-label="Choose workspace and environment"
       >
         <span className="workspace-avatar">
-          <Layers size={16} />
+          {admin ? <ShieldCheck size={16} /> : <UserRound size={16} />}
         </span>
         <span>
-          LEENA workspace
+          {admin ? "Admin workspace" : "User workspace"}
           <small>
-            {admin ? "Admin workspace" : "User workspace"} ·{" "}
-            {scenes[scene].name.replace("The ", "")}
+            {scenes[scene].name.replace("The ", "")} ·{" "}
+            {admin ? "Manage & test" : "Robot operations"}
           </small>
         </span>
         <ChevronDown size={14} />

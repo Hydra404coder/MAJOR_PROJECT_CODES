@@ -58,7 +58,10 @@ import {
 } from "@/lib/engine";
 import MissionMap from "./map";
 import RobotConsole from "./robot-console";
-import WorkspaceSwitcher, { RoleSwitch } from "./workspace-switcher";
+import WorkspaceSwitcher, {
+  RoleSwitch,
+  WorkspaceMode,
+} from "./workspace-switcher";
 import { useDialogFocus } from "./use-dialog-focus";
 type View =
   | "overview"
@@ -216,6 +219,10 @@ export default function Console() {
       useWorkspace.getState().manual(false);
     setMobileMenu(false);
   };
+  const switchRole = (value: boolean) => {
+    setAdmin(value);
+    navigate(value ? "admin" : "overview");
+  };
   const start = (template: TemplateId, ids: string[]) =>
     act(() => {
       state.start(template, ids);
@@ -238,7 +245,7 @@ export default function Console() {
       </div>
     );
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-role={admin ? "admin" : "user"}>
       {mobileMenu && (
         <button
           className="sidebar-backdrop"
@@ -265,13 +272,12 @@ export default function Console() {
         <WorkspaceSwitcher
           admin={admin}
           scene={state.scene}
-          onRole={(value) => {
-            setAdmin(value);
-            navigate(value ? "admin" : "overview");
-          }}
+          onRole={switchRole}
           onScene={(id) => act(() => state.setScene(id))}
         />
-        <p className="nav-label">WORKSPACE</p>
+        <p className="nav-label">
+          {admin ? "SHARED OPERATIONS" : "YOUR OPERATIONS"}
+        </p>
         <nav aria-label="Main navigation">
           {nav.map((n) => (
             <button
@@ -290,13 +296,18 @@ export default function Console() {
             </button>
           ))}
           {admin && (
-            <button
-              className={view === "admin" ? "active" : ""}
-              onClick={() => navigate("admin")}
-            >
-              <SlidersHorizontal size={18} />
-              Admin console
-            </button>
+            <div className="admin-navigation">
+              <p className="nav-label">ADMINISTRATION</p>
+              <button
+                className={view === "admin" ? "active" : ""}
+                onClick={() => navigate("admin")}
+                aria-label="Admin console"
+              >
+                <SlidersHorizontal size={18} />
+                Admin console
+                <span className="admin-only-tag">ADMIN</span>
+              </button>
+            </div>
           )}
         </nav>
         <div className="sidebar-bottom">
@@ -318,17 +329,10 @@ export default function Console() {
             <Settings2 size={18} />
             Settings & preferences
           </button>
-          <button
-            className="profile"
-            onClick={() => {
-              setAdmin(!admin);
-              setView(admin ? "overview" : "admin");
-              setMobileMenu(false);
-            }}
-          >
+          <button className="profile" onClick={() => switchRole(!admin)}>
             <span className="avatar">{admin ? "AD" : "ZA"}</span>
             <span>
-              {admin ? "Workspace admin" : "Your workspace"}
+              {admin ? "Admin mode active" : "User mode active"}
               <small>
                 {admin ? "Switch to user view" : "Switch to admin view"}
               </small>
@@ -349,7 +353,7 @@ export default function Console() {
             </button>
             <House size={15} />
             <span className="crumb-slash">/</span>
-            <span>Workspace</span>
+            <span>{admin ? "Admin workspace" : "User workspace"}</span>
             <span className="crumb-slash">/</span>
             <strong>
               {view === "admin"
@@ -360,13 +364,7 @@ export default function Console() {
             </strong>
           </div>
           <div className="topbar-actions">
-            <RoleSwitch
-              admin={admin}
-              onChange={(value) => {
-                setAdmin(value);
-                if (!value && view === "admin") setView("overview");
-              }}
-            />
+            <RoleSwitch admin={admin} onChange={switchRole} />
             <span className="demo-label">
               <i />
               Demo environment
@@ -396,10 +394,17 @@ export default function Console() {
                 : "Browser storage is unavailable or was reset. You can continue in this session."}
             </div>
           )}
+          <WorkspaceMode
+            admin={admin}
+            onAction={() => (admin ? switchRole(false) : navigate("missions"))}
+          />
           <div className="page-heading">
             <div>
               <div className="eyebrow">
-                <span className="tiny-line" /> YOUR ROBOTICS WORKSPACE
+                <span className="tiny-line" />{" "}
+                {admin
+                  ? "ADMIN WORKSPACE · MANAGEMENT & TESTING"
+                  : "USER WORKSPACE · ROBOT OPERATIONS"}
               </div>
               <h1>
                 {view === "overview" ? (
@@ -420,7 +425,7 @@ export default function Console() {
                   </>
                 ) : view === "admin" ? (
                   <>
-                    Behind every <em>possibility.</em>
+                    Admin <em>control center.</em>
                   </>
                 ) : (
                   <>
@@ -438,19 +443,21 @@ export default function Console() {
                       : view === "history"
                         ? "Your missions, observations, and moments that matter."
                         : view === "admin"
-                          ? "Your robots, environments, and controls. All in one place."
+                          ? "Configure the environment, manage mission access, and test how the robot recovers."
                           : "A workspace that works the way you do."}
               </p>
             </div>
-            <button
-              className="button primary heading-action"
-              onClick={() => {
-                setView("missions");
-              }}
-            >
-              <Plus size={17} />
-              New mission
-            </button>
+            {view !== "admin" && (
+              <button
+                className="button primary heading-action"
+                onClick={() => {
+                  setView("missions");
+                }}
+              >
+                <Plus size={17} />
+                New mission
+              </button>
+            )}
           </div>
           {view === "overview" && (
             <>
@@ -623,12 +630,9 @@ export default function Console() {
                 </span>
                 <button
                   className="text-button"
-                  onClick={() => {
-                    setAdmin(true);
-                    setView("admin");
-                  }}
+                  onClick={() => switchRole(true)}
                 >
-                  Explore the architecture <ArrowUpRight size={14} />
+                  Open admin controls <ArrowUpRight size={14} />
                 </button>
               </div>
             </>
@@ -894,7 +898,7 @@ export default function Console() {
               )}
             </section>
           )}
-          {view === "admin" && <Admin notify={notify} act={act} />}
+          {admin && view === "admin" && <Admin notify={notify} act={act} />}
           {view === "settings" && (
             <div className="settings-grid">
               <section className="panel">
@@ -1006,7 +1010,13 @@ export default function Console() {
         </main>
       </div>
       <nav className="mobile-bottom" aria-label="Mobile navigation">
-        {nav.map((n) => (
+        {(admin
+          ? [
+              { id: "admin" as const, name: "Admin", icon: ShieldCheck },
+              ...nav.slice(1),
+            ]
+          : nav
+        ).map((n) => (
           <button
             key={n.id}
             className={view === n.id ? "active" : ""}
@@ -1392,8 +1402,44 @@ function Admin({
   ];
   return (
     <div className="admin-grid">
+      <section
+        className="admin-summary"
+        aria-label="Workspace configuration summary"
+      >
+        <div>
+          <LocateFixed size={20} />
+          <span>
+            <strong>{scene.stations.length} stations</strong>
+            <small>Names &amp; environment</small>
+          </span>
+        </div>
+        <div>
+          <Compass size={20} />
+          <span>
+            <strong>
+              {templates.length - s.disabledTemplates.length} /{" "}
+              {templates.length} missions enabled
+            </strong>
+            <small>Available in User mode</small>
+          </span>
+        </div>
+        <div>
+          <ShieldCheck size={20} />
+          <span>
+            <strong>{s.fault ? "Fault active" : "No active fault"}</strong>
+            <small>
+              {s.fault
+                ? s.fault.replaceAll("-", " ")
+                : "Ready for recovery testing"}
+            </small>
+          </span>
+        </div>
+      </section>
       <section className="panel">
-        <PanelTitle eyebrow="ENVIRONMENT" title="Set the scene" />
+        <PanelTitle
+          eyebrow="ADMIN ONLY · ENVIRONMENT & STATIONS"
+          title="Set the scene"
+        />
         <label className="field">
           Active environment
           <select
@@ -1429,7 +1475,7 @@ function Admin({
       </section>
       <section className="panel">
         <PanelTitle
-          eyebrow="DETERMINISTIC GUARDS"
+          eyebrow="ADMIN ONLY · FAULT TESTING"
           title="Confidence under pressure"
         >
           <ShieldCheck size={21} />
@@ -1479,7 +1525,7 @@ function Admin({
       </section>
       <section className="panel">
         <PanelTitle
-          eyebrow="MISSION LIBRARY"
+          eyebrow="ADMIN ONLY · MISSION AVAILABILITY"
           title="Curate the possibilities"
         />
         {templates.map((t) => (

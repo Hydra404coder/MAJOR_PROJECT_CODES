@@ -259,6 +259,336 @@ h3 {
   background: #f2f5eb;
   color: #2d4720;
 }
+.role-switch button {
+  min-height: 42px;
+  min-width: 86px;
+  padding: 6px 12px;
+  gap: 8px;
+  text-align: left;
+}
+.role-switch button span {
+  display: block;
+  font-size: 12px;
+}
+.role-switch button small {
+  display: block;
+  font-size: 9px;
+  font-weight: 500;
+  margin-top: 2px;
+  opacity: 0.8;
+}
+.role-switch button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #7e9866;
+}
+.workspace-mode {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 23px 25px;
+  margin-bottom: 28px;
+  border: 1px solid #bbcdae;
+  border-left: 4px solid #54743e;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #edf3e6, #e0ead6);
+  color: #304a25;
+}
+.workspace-mode-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: #d0dfc1;
+}
+.mode-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.7px;
+  font-weight: 800;
+}
+.workspace-mode h2 {
+  font-size: 23px;
+  letter-spacing: -0.7px;
+  margin: 5px 0 7px;
+}
+.workspace-mode p {
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 620px;
+}
+.mode-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+  margin-top: 12px;
+}
+.mode-capabilities span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.mode-action {
+  color: inherit;
+  border-color: #b0c59e;
+  background: #f6f9f1;
+  white-space: nowrap;
+}
+.mode-action-arrow {
+  transform: rotate(-90deg);
+}
+.admin-navigation {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 4px;
+}
+.admin-navigation .nav-label {
+  margin-top: 12px;
+}
+.admin-navigation > button {
+  width: 100%;
+}
+.admin-only-tag {
+  font-size: 8px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  margin-left: auto;
+  background: #f0d8ad;
+  color: #754912;
+}
+.admin-summary {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.admin-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #d9c6a6;
+  border-radius: 9px;
+  background: #faf4e8;
+  padding: 18px;
+  color: #80541e;
+}
+.admin-summary strong {
+  display: block;
+  font-size: 14px;
+}
+.admin-summary small {
+  display: block;
+  font-size: 11px;
+  margin-top: 5px;
+  color: #75634d;
+}
+.admin-summary svg {
+  flex-shrink: 0;
+}
+.app-shell[data-role="admin"] {
+  --paper: #f0ede5;
+  --panel: #fcfaf5;
+  --line: #dcd3c3;
+  --pale: #eee1cb;
+  background: var(--paper);
+}
+.app-shell[data-role="admin"] .sidebar {
+  background: #ede4d3;
+  border-color: #d6c6ad;
+}
+.app-shell[data-role="admin"] .topbar {
+  background: #f2eada;
+  border-color: #d6c6ad;
+}
+.app-shell[data-role="admin"] .workspace-label,
+.app-shell[data-role="admin"] .workspace-options {
+  background: #faf4e9;
+  border-color: #d7c4a4;
+  color: #735329;
+}
+.app-shell[data-role="admin"] .workspace-avatar,
+.app-shell[data-role="admin"] .brand-mark,
+.app-shell[data-role="admin"] .avatar,
+.app-shell[data-role="admin"] .top-avatar {
+  background: #e8d4af;
+  border-color: #d5ba8b;
+  color: #78511e;
+}
+.app-shell[data-role="admin"] .sidebar nav button,
+.app-shell[data-role="admin"] .sidebar-setting,
+.app-shell[data-role="admin"] .profile,
+.app-shell[data-role="admin"] .breadcrumb,
+.app-shell[data-role="admin"] .breadcrumb strong {
+  color: #715636;
+}
+.app-shell[data-role="admin"] .sidebar nav button.active {
+  background: #dfc798;
+  color: #56370f;
+}
+.app-shell[data-role="admin"] .sidebar nav button:hover,
+.app-shell[data-role="admin"] .workspace-options button:hover,
+.app-shell[data-role="admin"] .workspace-options button.selected {
+  background: #e7d7bb;
+}
+.app-shell[data-role="admin"] .nav-label,
+.app-shell[data-role="admin"] .eyebrow {
+  color: #82602e;
+}
+.app-shell[data-role="admin"] .role-switch {
+  background: #e7dac1;
+  border-color: #cdb88f;
+}
+.app-shell[data-role="admin"] .role-switch button {
+  color: #725733;
+}
+.app-shell[data-role="admin"] .role-switch button[aria-pressed="true"] {
+  color: #fff7e9;
+  background: #80551f;
+  box-shadow: none;
+}
+.app-shell[data-role="admin"] .workspace-mode {
+  color: #674315;
+  border-color: #d5b580;
+  border-left-color: #9c6a24;
+  background: linear-gradient(110deg, #faf1df, #edddbd);
+}
+.app-shell[data-role="admin"] .workspace-mode-icon {
+  background: #e8d1a7;
+}
+.app-shell[data-role="admin"] .mode-action {
+  background: #fffbf3;
+  border-color: #cdb07d;
+}
+.app-shell[data-role="admin"] .page-heading h1 em {
+  color: #936829;
+}
+.app-shell[data-role="admin"] .assistant-promo {
+  background: #e6d8be;
+  border-color: #d7c29e;
+  color: #775729;
+}
+.app-shell[data-role="admin"] .assistant-promo h3,
+.app-shell[data-role="admin"] .assistant-promo p {
+  color: #715431;
+}
+.app-shell[data-role="admin"] .admin-grid input:not([type="checkbox"]),
+.app-shell[data-role="admin"] .admin-grid select {
+  background: #faf5eb;
+  border-color: #d7c7ab;
+  color: #654f30;
+}
+.app-shell[data-role="admin"] .admin-grid input[type="checkbox"] {
+  accent-color: #946426;
+}
+@media (max-width: 1180px) {
+  .topbar .demo-label {
+    display: none;
+  }
+  .role-switch button small {
+    display: none;
+  }
+  .role-switch button {
+    min-width: 70px;
+  }
+  .workspace-mode {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+  .workspace-mode-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .mode-action {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+  .breadcrumb > span,
+  .breadcrumb > svg {
+    display: none;
+  }
+  .topbar {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .admin-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-summary > div {
+    padding: 14px 18px;
+  }
+}
+@media (max-width: 760px) {
+  .workspace-mode {
+    padding: 17px 15px;
+    gap: 10px;
+    margin-bottom: 24px;
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+  .workspace-mode-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    align-self: start;
+  }
+  .workspace-mode-icon svg {
+    width: 20px;
+  }
+  .workspace-mode h2 {
+    font-size: 21px;
+  }
+  .workspace-mode p {
+    font-size: 11px;
+  }
+  .mode-capabilities {
+    gap: 6px 10px;
+  }
+  .mode-capabilities span {
+    font-size: 9px;
+  }
+  .admin-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .admin-summary > div {
+    padding: 14px;
+  }
+  .role-switch button {
+    min-width: 61px;
+    min-height: 36px;
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .role-switch button span {
+    font-size: 11px;
+  }
+  .topbar-actions {
+    gap: 6px;
+  }
+  .app-shell[data-role="admin"] .mobile-bottom {
+    background: #f2eadaf5;
+    border-color: #d6c6ad;
+  }
+  .app-shell[data-role="admin"] .mobile-bottom button {
+    color: #806640;
+  }
+  .app-shell[data-role="admin"] .mobile-bottom button.active {
+    color: #674113;
+  }
+}
+@media (max-width: 430px) {
+  .topbar .top-avatar {
+    display: none;
+  }
+  .topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 8px;
+  }
+}
 .map-topline,
 .map-footer,
 .map-tag,

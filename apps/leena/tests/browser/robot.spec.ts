@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("workspace selector and explicit role switch work without unexpected jumps", async ({
+test("role switching opens the appropriate workspace and exposes admin tools only in admin mode", async ({
   page,
 }) => {
   await page.goto("/");
@@ -8,7 +8,13 @@ test("workspace selector and explicit role switch work without unexpected jumps"
     .getByRole("button", { name: "Admin", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "A quieter kind of intelligence." }),
+    page.getByRole("heading", { name: "Admin control center." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Current workspace mode" }),
+  ).toContainText("ADMIN MODE");
+  await expect(
+    page.getByRole("region", { name: "Workspace configuration summary" }),
   ).toBeVisible();
   await page
     .getByRole("navigation", { name: "Main navigation", exact: true })
@@ -21,6 +27,13 @@ test("workspace selector and explicit role switch work without unexpected jumps"
     .getByRole("group", { name: "Workspace role" })
     .getByRole("button", { name: "User", exact: true })
     .click();
+  await expect(
+    page.getByRole("region", { name: "Current workspace mode" }),
+  ).toContainText("USER MODE");
+  await expect(page.getByLabel("Name for receiving")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Admin console", exact: true }),
+  ).toHaveCount(0);
   await page.locator("summary.workspace-label").click();
   await page
     .getByRole("button", { name: "The care wing", exact: true })
