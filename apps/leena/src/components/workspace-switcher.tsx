@@ -28,7 +28,7 @@ export function RoleSwitch({
       >
         <ShieldCheck size={16} />
         <span>
-          Admin<small>Manage &amp; test</small>
+          Admin<small>View &amp; update</small>
         </span>
       </button>
     </div>
@@ -49,10 +49,10 @@ export function WorkspaceMode({
       </div>
       <div className="workspace-mode-copy">
         <span className="mode-label">{admin ? "ADMIN MODE" : "USER MODE"}</span>
-        <h2>{admin ? "Configure. Manage. Test." : "Plan. Drive. Explore."}</h2>
+        <h2>{admin ? "Monitor. Review. Update." : "Plan. Drive. Explore."}</h2>
         <p>
           {admin
-            ? "Manage stations, choose available missions, and test fault recovery. Changes apply to the shared workspace."
+            ? "View robot activity and update workspace configuration. Mission commands and driving are available in User mode only."
             : "Run missions, drive the robot, and review your activity. Workspace configuration lives in Admin mode."}
         </p>
         <div
@@ -60,7 +60,7 @@ export function WorkspaceMode({
           aria-label={admin ? "Admin capabilities" : "User capabilities"}
         >
           {(admin
-            ? ["Station setup", "Mission availability", "Fault testing"]
+            ? ["Live monitoring", "Station updates", "Mission availability"]
             : ["Mission planning", "Live driving", "Activity reports"]
           ).map((item) => (
             <span key={item}>
@@ -120,7 +120,7 @@ export default function WorkspaceSwitcher({
           {admin ? "Admin workspace" : "User workspace"}
           <small>
             {scenes[scene].name.replace("The ", "")} ·{" "}
-            {admin ? "Manage & test" : "Robot operations"}
+            {admin ? "View & update" : "Robot operations"}
           </small>
         </span>
         <ChevronDown size={14} />

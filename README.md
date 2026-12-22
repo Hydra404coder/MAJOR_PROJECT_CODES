@@ -63,7 +63,7 @@ Team names, university seat numbers, and academic acknowledgements follow the [s
 | **Docking & charging** | Return to the dock, align, charge, and undock. Low battery triggers automatic return at 20%. |
 | **AI copilot** | Ask for help and receive validated mission proposals. You review the proposal and press Start to dispatch. |
 | **Multilingual voice** | Use optional push-to-talk and spoken replies in English, Hindi, or Kannada through Sarvam. |
-| **Admin tools** | Rename stations, toggle mission templates, and inject obstacle, sensor, battery, or connection faults. |
+| **Admin oversight** | View robot telemetry, mission progress, and safety status. Update stations and mission availability; robot commands stay in User mode. |
 | **Activity & recovery** | Export JSON/CSV records. Reload into a paused mission with local state restored and movement stopped. |
 
 ### Take the wheel
@@ -123,7 +123,7 @@ Keep credentials in `.env.local` or your hosting provider's server environment. 
 2. Pick a mission template, choose checkpoints, and start.
 3. Watch progress in **Live workspace**; try pause, resume, and return to base.
 4. Cancel or finish the mission, then enter **driving mode** to explore manually.
-5. Switch to **Admin**, inject a fault, and inspect how the console stops and recovers. Export the run from **Activity**.
+5. Switch to **Admin** to monitor the robot and update station names or mission availability. Return to **User** for driving and mission commands. Export the run from **Activity**.
 
 ## Under the hood
 

@@ -89,6 +89,12 @@ export function resolvedScene(
   };
 }
 export const useWorkspace = create<State>((set, get) => {
+  const requireOperator = () => {
+    if (get().settings.role === "admin")
+      throw Error(
+        "Robot controls are available in User mode only. Admin can view and update configuration.",
+      );
+  };
   const save = (patch: Partial<State>) => {
     set(patch);
     const s = get();
@@ -161,6 +167,7 @@ export const useWorkspace = create<State>((set, get) => {
       });
     },
     start(template, destinations) {
+      requireOperator();
       const s = get();
       if (activeMission(s.missions))
         throw Error("A mission is already active.");
@@ -217,6 +224,7 @@ export const useWorkspace = create<State>((set, get) => {
       }
     },
     control(action) {
+      requireOperator();
       const s = get();
       const m = activeMission(s.missions);
       if (!m) return;
@@ -278,6 +286,7 @@ export const useWorkspace = create<State>((set, get) => {
       });
     },
     inject(fault) {
+      requireOperator();
       save({
         fault,
         robot: clearCommand(get().robot),
@@ -285,6 +294,7 @@ export const useWorkspace = create<State>((set, get) => {
       });
     },
     clearFault() {
+      requireOperator();
       save({
         fault: null,
         robot: {
@@ -296,6 +306,7 @@ export const useWorkspace = create<State>((set, get) => {
     },
     drive(forward, turn) {
       const s = get();
+      if (s.settings.role === "admin") return;
       if (s.robot.mode !== "manual" || s.fault) return;
       if (![forward, turn].every(Number.isFinite)) return;
       set({
@@ -312,6 +323,8 @@ export const useWorkspace = create<State>((set, get) => {
     },
     manual(enabled) {
       const s = get();
+      if (enabled) requireOperator();
+      if (s.settings.role === "admin" && s.robot.mode !== "manual") return;
       if (enabled && s.fault) throw Error("Reset the safety fault first.");
       if (enabled && activeMission(s.missions))
         throw Error(
@@ -367,6 +380,7 @@ export const useWorkspace = create<State>((set, get) => {
       }
     },
     charge() {
+      requireOperator();
       const s = get();
       if (s.fault) throw Error("Reset the safety fault before docking.");
       save({
@@ -390,6 +404,7 @@ export const useWorkspace = create<State>((set, get) => {
       });
     },
     undock() {
+      requireOperator();
       const s = get();
       if (s.fault) throw Error("Reset the safety fault first.");
       save({
@@ -403,16 +418,31 @@ export const useWorkspace = create<State>((set, get) => {
       });
     },
     autoCharge(enabled) {
+      requireOperator();
       save({ robot: { ...get().robot, autoCharge: enabled } });
     },
     setBattery(level) {
+      requireOperator();
       if (!Number.isFinite(level)) return;
       save({
         robot: { ...get().robot, battery: Math.max(0, Math.min(100, level)) },
       });
     },
     configure(settings) {
-      save({ settings: { ...get().settings, ...settings } });
+      const s = get();
+      save({
+        settings: { ...s.settings, ...settings },
+        ...(settings.role === "admin" && s.robot.mode === "manual"
+          ? {
+              robot: {
+                ...clearCommand(s.robot),
+                mode: "idle" as const,
+                notice:
+                  "Manual control released. Admin monitoring is view only.",
+              },
+            }
+          : {}),
+      });
     },
     rename(id, name) {
       if (!name.trim()) throw Error("Station name cannot be empty.");
@@ -432,6 +462,7 @@ export const useWorkspace = create<State>((set, get) => {
       });
     },
     reset() {
+      requireOperator();
       try {
         localStorage.removeItem(KEY);
         set({ ...structuredClone(defaults), storageError: false });
@@ -452,6 +483,8 @@ export const simulatorAdapter: RobotAdapter = {
   },
   dispatch: (template, scene, ids) => {
     const s = useWorkspace.getState();
+    if (s.settings.role === "admin")
+      throw Error("Robot controls are available in User mode only.");
     if (scene.id !== s.scene) s.setScene(scene.id);
     s.start(template, ids);
   },

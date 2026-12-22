@@ -157,6 +157,15 @@ export default function Console() {
   const scene = resolvedScene(state);
   const [view, setView] = useState<View>("overview");
   const admin = state.settings.role === "admin";
+  const workspaceNav = nav.map((item) => ({
+    ...item,
+    name:
+      admin && item.id === "missions"
+        ? "Mission library"
+        : admin && item.id === "workspace"
+          ? "Live monitor"
+          : item.name,
+  }));
   const setAdmin = (value: boolean) =>
     state.configure({ role: value ? "admin" : "user" });
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -210,6 +219,7 @@ export default function Console() {
     return () => clearTimeout(t);
   }, [toast]);
   const openMission = (id: TemplateId) => {
+    if (useWorkspace.getState().settings.role === "admin") return;
     setSelected(id);
     setDestinations([scene.stations[1].id]);
   };
@@ -220,6 +230,10 @@ export default function Console() {
     setMobileMenu(false);
   };
   const switchRole = (value: boolean) => {
+    setSelected(null);
+    setAssistant(false);
+    setResetDialog(false);
+    setToast("");
     setAdmin(value);
     navigate(value ? "admin" : "overview");
   };
@@ -276,10 +290,10 @@ export default function Console() {
           onScene={(id) => act(() => state.setScene(id))}
         />
         <p className="nav-label">
-          {admin ? "SHARED OPERATIONS" : "YOUR OPERATIONS"}
+          {admin ? "MONITORING & RECORDS" : "YOUR OPERATIONS"}
         </p>
         <nav aria-label="Main navigation">
-          {nav.map((n) => (
+          {workspaceNav.map((n) => (
             <button
               key={n.id}
               onClick={() => navigate(n.id)}
@@ -288,7 +302,9 @@ export default function Console() {
               <n.icon size={18} strokeWidth={1.6} />
               {n.name}
               {n.id === "missions" && (
-                <span className="nav-count">{templates.length}</span>
+                <span className="nav-count" aria-hidden="true">
+                  {templates.length}
+                </span>
               )}
               {n.id === "workspace" && mission?.status === "running" && (
                 <i className="live-dot" />
@@ -311,17 +327,28 @@ export default function Console() {
           )}
         </nav>
         <div className="sidebar-bottom">
-          <div className="assistant-promo">
-            <Sparkles size={21} />
-            <h3>
-              A little help.
-              <br />A lot more possibility.
-            </h3>
-            <p>Meet your mission copilot.</p>
-            <button onClick={() => setAssistant(true)}>
-              Talk to LEENA <ArrowUpRight size={16} />
-            </button>
-          </div>
+          {!admin ? (
+            <div className="assistant-promo">
+              <Sparkles size={21} />
+              <h3>
+                A little help.
+                <br />A lot more possibility.
+              </h3>
+              <p>Meet your mission copilot.</p>
+              <button onClick={() => setAssistant(true)}>
+                Talk to LEENA <ArrowUpRight size={16} />
+              </button>
+            </div>
+          ) : (
+            <div className="assistant-promo">
+              <ShieldCheck size={21} />
+              <h3>Workspace oversight.</h3>
+              <p>
+                Monitor the robot and update configuration. Operators run
+                missions in User mode.
+              </p>
+            </div>
+          )}
           <button
             className="sidebar-setting"
             onClick={() => navigate("settings")}
@@ -359,7 +386,9 @@ export default function Console() {
               {view === "admin"
                 ? "Admin console"
                 : view === "workspace"
-                  ? "Live workspace"
+                  ? admin
+                    ? "Live monitor"
+                    : "Live workspace"
                   : view.charAt(0).toUpperCase() + view.slice(1)}
             </strong>
           </div>
@@ -403,11 +432,23 @@ export default function Console() {
               <div className="eyebrow">
                 <span className="tiny-line" />{" "}
                 {admin
-                  ? "ADMIN WORKSPACE · MANAGEMENT & TESTING"
+                  ? "ADMIN WORKSPACE · VIEW & UPDATE"
                   : "USER WORKSPACE · ROBOT OPERATIONS"}
               </div>
               <h1>
-                {view === "overview" ? (
+                {admin && view === "overview" ? (
+                  <>
+                    Workspace <em>overview.</em>
+                  </>
+                ) : admin && view === "missions" ? (
+                  <>
+                    Mission <em>library.</em>
+                  </>
+                ) : admin && view === "workspace" ? (
+                  <>
+                    Live robot <em>monitoring.</em>
+                  </>
+                ) : view === "overview" ? (
                   <>
                     A quieter kind of <em>intelligence.</em>
                   </>
@@ -443,11 +484,11 @@ export default function Console() {
                       : view === "history"
                         ? "Your missions, observations, and moments that matter."
                         : view === "admin"
-                          ? "Configure the environment, manage mission access, and test how the robot recovers."
+                          ? "Review robot status and update environments, station names, and mission availability."
                           : "A workspace that works the way you do."}
               </p>
             </div>
-            {view !== "admin" && (
+            {!admin && view !== "admin" && (
               <button
                 className="button primary heading-action"
                 onClick={() => {
@@ -594,14 +635,19 @@ export default function Console() {
                     className="button robot-button"
                     onClick={() => navigate("workspace")}
                   >
-                    Meet your robot <ArrowRight size={16} />
+                    {admin ? "View robot status" : "Meet your robot"}{" "}
+                    <ArrowRight size={16} />
                   </button>
                 </section>
               </div>
               <section className="missions-section">
                 <PanelTitle
                   eyebrow="DESIGNED FOR POSSIBILITY"
-                  title="What shall we do today?"
+                  title={
+                    admin
+                      ? "Available mission templates"
+                      : "What shall we do today?"
+                  }
                 >
                   <button
                     className="text-button"
@@ -617,6 +663,7 @@ export default function Console() {
                       template={t}
                       index={i}
                       disabled={state.disabledTemplates.includes(t.id)}
+                      readOnly={admin}
                       onClick={() => openMission(t.id)}
                     />
                   ))}
@@ -664,25 +711,29 @@ export default function Console() {
                     template={t}
                     index={i}
                     disabled={state.disabledTemplates.includes(t.id)}
+                    readOnly={admin}
                     onClick={() => openMission(t.id)}
                   />
                 ))}
               </div>
-              <div className="copilot-banner">
-                <Sparkles size={28} />
-                <div>
-                  <h2>Have something in mind?</h2>
-                  <p>
-                    Tell LEENA what you’d like to do. We’ll help you find a way.
-                  </p>
+              {!admin && (
+                <div className="copilot-banner">
+                  <Sparkles size={28} />
+                  <div>
+                    <h2>Have something in mind?</h2>
+                    <p>
+                      Tell LEENA what you’d like to do. We’ll help you find a
+                      way.
+                    </p>
+                  </div>
+                  <button
+                    className="button primary"
+                    onClick={() => setAssistant(true)}
+                  >
+                    Ask your copilot <ArrowUpRight size={16} />
+                  </button>
                 </div>
-                <button
-                  className="button primary"
-                  onClick={() => setAssistant(true)}
-                >
-                  Ask your copilot <ArrowUpRight size={16} />
-                </button>
-              </div>
+              )}
             </>
           )}
           {view === "workspace" && (
@@ -692,7 +743,9 @@ export default function Console() {
                 <div className="live-layout">
                   <section className="panel mission-detail">
                     <PanelTitle
-                      eyebrow="MISSION CONTROL"
+                      eyebrow={
+                        admin ? "MISSION STATUS · VIEW ONLY" : "MISSION CONTROL"
+                      }
                       title={mission?.name ?? "Ready when you are"}
                     />
                     {mission ? (
@@ -753,54 +806,60 @@ export default function Console() {
                         {state.fault && (
                           <div className="fault-note">
                             Motion held: {state.fault.replaceAll("-", " ")}.
+                            {!admin && (
+                              <button
+                                className="text-button"
+                                onClick={() => {
+                                  state.clearFault();
+                                  notify(
+                                    "Fault cleared. Resume the mission when ready.",
+                                  );
+                                }}
+                              >
+                                Reset fault <RotateCcw size={14} />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {!admin && (
+                          <div className="mission-controls">
                             <button
-                              className="text-button"
-                              onClick={() => {
-                                state.clearFault();
-                                notify(
-                                  "Fault cleared. Resume the mission when ready.",
-                                );
-                              }}
+                              className="button primary"
+                              onClick={() =>
+                                act(() =>
+                                  state.control(
+                                    mission.status === "running"
+                                      ? "pause"
+                                      : "resume",
+                                  ),
+                                )
+                              }
                             >
-                              Reset fault <RotateCcw size={14} />
+                              {mission.status === "running" ? (
+                                <Pause size={16} />
+                              ) : (
+                                <Play size={16} />
+                              )}
+                              {mission.status === "running"
+                                ? "Pause"
+                                : "Resume"}
+                            </button>
+                            <button
+                              className="button"
+                              onClick={() => act(() => state.control("return"))}
+                            >
+                              <House size={16} />
+                              Return
+                            </button>
+                            <button
+                              className="button"
+                              onClick={() => state.control("cancel")}
+                            >
+                              <X size={16} />
+                              Cancel
                             </button>
                           </div>
                         )}
-                        <div className="mission-controls">
-                          <button
-                            className="button primary"
-                            onClick={() =>
-                              act(() =>
-                                state.control(
-                                  mission.status === "running"
-                                    ? "pause"
-                                    : "resume",
-                                ),
-                              )
-                            }
-                          >
-                            {mission.status === "running" ? (
-                              <Pause size={16} />
-                            ) : (
-                              <Play size={16} />
-                            )}
-                            {mission.status === "running" ? "Pause" : "Resume"}
-                          </button>
-                          <button
-                            className="button"
-                            onClick={() => act(() => state.control("return"))}
-                          >
-                            <House size={16} />
-                            Return
-                          </button>
-                          <button
-                            className="button"
-                            onClick={() => state.control("cancel")}
-                          >
-                            <X size={16} />
-                            Cancel
-                          </button>
-                        </div>
                       </>
                     ) : (
                       <div className="empty-state">
@@ -815,21 +874,25 @@ export default function Console() {
                         </button>
                       </div>
                     )}
-                    <button
-                      className={`stop-button ${state.fault === "stop" ? "latched" : ""}`}
-                      onClick={() => {
-                        state.inject("stop");
-                        notify(
-                          "Stop latched. Reset the fault before resuming.",
-                        );
-                      }}
-                    >
-                      <CircleStop size={18} />
-                      {state.fault === "stop" ? "Stop latched" : "Stop robot"}
-                    </button>
-                    <small className="control-note">
-                      Demo control · Not a physical emergency stop
-                    </small>
+                    {!admin && (
+                      <button
+                        className={`stop-button ${state.fault === "stop" ? "latched" : ""}`}
+                        onClick={() => {
+                          state.inject("stop");
+                          notify(
+                            "Stop latched. Reset the fault before resuming.",
+                          );
+                        }}
+                      >
+                        <CircleStop size={18} />
+                        {state.fault === "stop" ? "Stop latched" : "Stop robot"}
+                      </button>
+                    )}
+                    {!admin && (
+                      <small className="control-note">
+                        Demo control · Not a physical emergency stop
+                      </small>
+                    )}
                   </section>
                   <section className="panel event-panel">
                     <PanelTitle title="Mission timeline">
@@ -898,7 +961,7 @@ export default function Console() {
               )}
             </section>
           )}
-          {admin && view === "admin" && <Admin notify={notify} act={act} />}
+          {admin && view === "admin" && <Admin act={act} />}
           {view === "settings" && (
             <div className="settings-grid">
               <section className="panel">
@@ -983,19 +1046,23 @@ export default function Console() {
                   Credentials are managed through server environment variables.
                   Availability is checked when a request is made.
                 </p>
-                <hr />
-                <h3>A fresh start</h3>
-                <p className="muted">
-                  Missions, preferences, and admin edits live in this browser.
-                  Clear them whenever you like.
-                </p>
-                <button
-                  className="button danger"
-                  onClick={() => setResetDialog(true)}
-                >
-                  <RotateCcw size={16} />
-                  Clear demo data
-                </button>
+                {!admin && (
+                  <>
+                    <hr />
+                    <h3>A fresh start</h3>
+                    <p className="muted">
+                      Missions, preferences, and admin edits live in this
+                      browser. Clear them whenever you like.
+                    </p>
+                    <button
+                      className="button danger"
+                      onClick={() => setResetDialog(true)}
+                    >
+                      <RotateCcw size={16} />
+                      Clear demo data
+                    </button>
+                  </>
+                )}
               </section>
             </div>
           )}
@@ -1013,9 +1080,9 @@ export default function Console() {
         {(admin
           ? [
               { id: "admin" as const, name: "Admin", icon: ShieldCheck },
-              ...nav.slice(1),
+              ...workspaceNav.slice(1),
             ]
-          : nav
+          : workspaceNav
         ).map((n) => (
           <button
             key={n.id}
@@ -1023,18 +1090,26 @@ export default function Console() {
             onClick={() => navigate(n.id)}
           >
             <n.icon size={20} />
-            <span>{n.id === "workspace" ? "Workspace" : n.name}</span>
+            <span>
+              {n.id === "workspace"
+                ? admin
+                  ? "Monitor"
+                  : "Workspace"
+                : n.id === "missions" && admin
+                  ? "Library"
+                  : n.name}
+            </span>
           </button>
         ))}
         <button
-          onClick={() => setAssistant(true)}
-          className={assistant ? "active" : ""}
+          onClick={() => (admin ? navigate("settings") : setAssistant(true))}
+          className={(admin ? view === "settings" : assistant) ? "active" : ""}
         >
-          <Sparkles size={20} />
-          <span>Copilot</span>
+          {admin ? <Settings2 size={20} /> : <Sparkles size={20} />}
+          <span>{admin ? "Settings" : "Copilot"}</span>
         </button>
       </nav>
-      {!assistant && (
+      {!admin && !assistant && (
         <button
           className="floating-assistant"
           aria-label="Open LEENA copilot"
@@ -1057,7 +1132,7 @@ export default function Console() {
           </button>
         </div>
       )}
-      {selected && (
+      {!admin && selected && (
         <Dialog title="A new possibility" onClose={() => setSelected(null)}>
           <span className="eyebrow">{scene.name}</span>
           <h2 className="dialog-heading">
@@ -1153,7 +1228,7 @@ export default function Console() {
           </div>
         </Dialog>
       )}
-      {resetDialog && (
+      {!admin && resetDialog && (
         <Dialog title="Start fresh?" onClose={() => setResetDialog(false)}>
           <p>
             This clears LEENA missions, settings, faults, and station edits from
@@ -1179,7 +1254,7 @@ export default function Console() {
           </div>
         </Dialog>
       )}
-      {assistant && (
+      {!admin && assistant && (
         <Assistant
           onClose={() => setAssistant(false)}
           onStart={(template, ids) => {
@@ -1197,20 +1272,26 @@ function TemplateCard({
   index,
   onClick,
   disabled,
+  readOnly = false,
 }: {
   template: (typeof templates)[number];
   index: number;
   onClick(): void;
   disabled: boolean;
+  readOnly?: boolean;
 }) {
   const Icon = icons[t.icon];
-  return (
-    <button className="template-card" onClick={onClick} disabled={disabled}>
+  const content = (
+    <>
       <div className="template-card-top">
         <span className={`template-icon tone-${index % 4}`}>
           <Icon size={22} strokeWidth={1.5} />
         </span>
-        <ArrowUpRight size={18} />
+        {readOnly ? (
+          <span className="admin-only-tag">VIEW ONLY</span>
+        ) : (
+          <ArrowUpRight size={18} />
+        )}
       </div>
       <h3>{t.name}</h3>
       <p>{t.description}</p>
@@ -1221,6 +1302,13 @@ function TemplateCard({
           {t.duration}
         </span>
       </div>
+    </>
+  );
+  return readOnly ? (
+    <article className="template-card">{content}</article>
+  ) : (
+    <button className="template-card" onClick={onClick} disabled={disabled}>
+      {content}
     </button>
   );
 }
@@ -1369,13 +1457,7 @@ function RobotIllustration() {
     </div>
   );
 }
-function Admin({
-  notify,
-  act,
-}: {
-  notify(s: string): void;
-  act(fn: () => void): void;
-}) {
+function Admin({ act }: { act(fn: () => void): void }) {
   const s = useWorkspace();
   const scene = resolvedScene(s);
   const faults: { id: Fault; name: string; detail: string }[] = [
@@ -1430,7 +1512,7 @@ function Admin({
             <small>
               {s.fault
                 ? s.fault.replaceAll("-", " ")
-                : "Ready for recovery testing"}
+                : "Monitoring safety status"}
             </small>
           </span>
         </div>
@@ -1475,29 +1557,29 @@ function Admin({
       </section>
       <section className="panel">
         <PanelTitle
-          eyebrow="ADMIN ONLY · FAULT TESTING"
-          title="Confidence under pressure"
+          eyebrow="SAFETY MONITORING · VIEW ONLY"
+          title="Safety status"
         >
           <ShieldCheck size={21} />
         </PanelTitle>
         <p className="muted">
-          Inject a fault to see how the mission responds. Clear it, then
-          explicitly resume.
+          Review the robot&apos;s safety state. Fault resets, stops, and mission
+          recovery are handled by the operator in User mode.
         </p>
         <div className="fault-grid">
           {faults.map((f) => (
-            <button
+            <div
               key={f.id}
               className={`fault-card ${s.fault === f.id ? "fault-active" : ""}`}
-              onClick={() => {
-                s.inject(f.id);
-                notify(`${f.name}: motion held.`);
-              }}
             >
               <Activity size={17} />
               <b>{f.name}</b>
-              <small>{f.detail}</small>
-            </button>
+              <small>
+                {s.fault === f.id
+                  ? "Active · operator attention needed"
+                  : "Not active"}
+              </small>
+            </div>
           ))}
         </div>
         <div className="safety-chain">
@@ -1509,19 +1591,11 @@ function Admin({
           <ArrowRight size={12} />
           <span>Motion</span>
         </div>
-        <button
-          className="button full"
-          disabled={!s.fault}
-          onClick={() => {
-            s.clearFault();
-            notify("Fault cleared. Resume from the live workspace.");
-          }}
-        >
-          <RotateCcw size={16} />
+        <p className="fine-print">
           {s.fault
-            ? `Reset ${s.fault.replaceAll("-", " ")}`
-            : "No active fault"}
-        </button>
+            ? `Active fault: ${s.fault.replaceAll("-", " ")}`
+            : "No active fault. All monitored guards are clear."}
+        </p>
       </section>
       <section className="panel">
         <PanelTitle
@@ -1809,7 +1883,7 @@ function Assistant({
                 {m.role === "assistant" ? "LEENA" : "YOU"}
               </span>
               <p>{m.text}</p>
-              {m.proposal && (
+              {m.proposal && state.settings.role !== "admin" && (
                 <button
                   className="button primary"
                   onClick={() => {

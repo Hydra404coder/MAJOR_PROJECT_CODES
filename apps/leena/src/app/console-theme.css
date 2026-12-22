@@ -388,6 +388,20 @@ h3 {
 .admin-summary svg {
   flex-shrink: 0;
 }
+.robot-monitor .camera-panel {
+  grid-column: 1 / -1;
+}
+.app-shell[data-role="admin"] article.template-card {
+  cursor: default;
+  text-align: left;
+}
+.app-shell[data-role="admin"] article.template-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+.app-shell[data-role="admin"] div.fault-card {
+  cursor: default;
+}
 .app-shell[data-role="admin"] {
   --paper: #f0ede5;
   --panel: #fcfaf5;

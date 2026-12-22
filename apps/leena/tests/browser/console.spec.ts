@@ -78,6 +78,14 @@ test("admin controls, clear-data confirmation and unrelated storage preservation
   await page.getByLabel("Name for receiving").fill("Loading room");
   await page.getByLabel("Name for receiving").blur();
   await page.getByRole("button", { name: "Settings & preferences" }).click();
+  await expect(
+    page.getByRole("button", { name: "Clear demo data", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("group", { name: "Workspace role" })
+    .getByRole("button", { name: "User", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Settings & preferences" }).click();
   await page.evaluate(() => localStorage.setItem("unrelated:test", "keep"));
   await page
     .getByRole("button", { name: "Clear demo data", exact: true })
@@ -145,7 +153,7 @@ test("mobile admin, settings, workspace and dialogs never overflow the viewport"
     .toBeTruthy();
   await page
     .getByRole("navigation", { name: "Mobile navigation", exact: true })
-    .getByRole("button", { name: "Workspace" })
+    .getByRole("button", { name: "Monitor" })
     .click();
   await expect
     .poll(() =>

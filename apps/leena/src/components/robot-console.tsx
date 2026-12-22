@@ -39,6 +39,7 @@ export default function RobotConsole({
   notify(message: string): void;
 }) {
   const s = useWorkspace();
+  const readOnly = s.settings.role === "admin";
   const robot = s.robot;
   const scene = resolvedScene(s);
   const mission = activeMission(s.missions);
@@ -59,12 +60,25 @@ export default function RobotConsole({
   const heading = ((((robot.heading * 180) / Math.PI) % 360) + 360) % 360;
   const linked = s.fault !== "connection-loss";
   return (
-    <section className="robot-console" aria-label="Robot driving console">
+    <section
+      className={`robot-console ${readOnly ? "robot-monitor" : ""}`}
+      aria-label={
+        readOnly ? "Robot monitoring console" : "Robot driving console"
+      }
+    >
       <div className="pilot-heading">
         <div>
-          <span className="eyebrow">ROBOT OPERATIONS · DEMO</span>
-          <h2>Take the controls.</h2>
-          <p>A view from the front. A little freedom to explore.</p>
+          <span className="eyebrow">
+            {readOnly
+              ? "ADMIN MONITORING · VIEW ONLY"
+              : "ROBOT OPERATIONS · DEMO"}
+          </span>
+          <h2>{readOnly ? "Observe the robot." : "Take the controls."}</h2>
+          <p>
+            {readOnly
+              ? "Live camera, location, battery, and health. Robot commands are available in User mode only."
+              : "A view from the front. A little freedom to explore."}
+          </p>
         </div>
         <span className={`pilot-status ${s.fault ? "holding" : ""}`}>
           <i />
@@ -76,36 +90,42 @@ export default function RobotConsole({
                 ? "Charging"
                 : robot.mode === "manual"
                   ? "Manual control"
-                  : "Standing by"}
+                  : robot.mode === "mission"
+                    ? "Mission in progress"
+                    : "Standing by"}
         </span>
       </div>
-      <div className="gamepad-launch">
-        <div>
-          <Gamepad2 size={22} />
-          <span>
-            <b>Two hands. Full control.</b>
-            <small>Landscape gamepad ? dual sticks ? W A S D</small>
-          </span>
+      {!readOnly && (
+        <div className="gamepad-launch">
+          <div>
+            <Gamepad2 size={22} />
+            <span>
+              <b>Two hands. Full control.</b>
+              <small>Landscape gamepad ? dual sticks ? W A S D</small>
+            </span>
+          </div>
+          <button
+            className="button primary"
+            disabled={
+              !!mission ||
+              !!s.fault ||
+              ["returning", "charging"].includes(robot.mode)
+            }
+            onClick={() => {
+              act(() => {
+                s.manual(true);
+                setDriving(true);
+              });
+            }}
+          >
+            <Maximize2 size={16} />
+            Enter driving mode
+          </button>
         </div>
-        <button
-          className="button primary"
-          disabled={
-            !!mission ||
-            !!s.fault ||
-            ["returning", "charging"].includes(robot.mode)
-          }
-          onClick={() => {
-            act(() => {
-              s.manual(true);
-              setDriving(true);
-            });
-          }}
-        >
-          <Maximize2 size={16} />
-          Enter driving mode
-        </button>
-      </div>
-      {driving && <DrivingMode onClose={() => setDriving(false)} />}
+      )}
+      {!readOnly && driving && (
+        <DrivingMode onClose={() => setDriving(false)} />
+      )}
       <div className="pilot-grid">
         <section
           className={`camera-panel ${expanded ? "camera-expanded" : ""}`}
@@ -142,65 +162,67 @@ export default function RobotConsole({
             </span>
           </div>
         </section>
-        <section className="pilot-control panel">
-          <div className="pilot-control-title">
-            <span>
-              <Gamepad2 size={18} />
-              Drive control
-            </span>
-            <button
-              className={`mode-button ${robot.mode === "manual" ? "enabled" : ""}`}
-              aria-pressed={robot.mode === "manual"}
-              onClick={() => act(() => s.manual(robot.mode !== "manual"))}
-              disabled={
-                !!s.fault ||
-                !!mission ||
-                ["returning", "charging"].includes(robot.mode)
-              }
-            >
-              {robot.mode === "manual" ? "Release control" : "Enable manual"}
+        {!readOnly && (
+          <section className="pilot-control panel">
+            <div className="pilot-control-title">
+              <span>
+                <Gamepad2 size={18} />
+                Drive control
+              </span>
+              <button
+                className={`mode-button ${robot.mode === "manual" ? "enabled" : ""}`}
+                aria-pressed={robot.mode === "manual"}
+                onClick={() => act(() => s.manual(robot.mode !== "manual"))}
+                disabled={
+                  !!s.fault ||
+                  !!mission ||
+                  ["returning", "charging"].includes(robot.mode)
+                }
+              >
+                {robot.mode === "manual" ? "Release control" : "Enable manual"}
+              </button>
+            </div>
+            <Joystick
+              disabled={driving || robot.mode !== "manual" || !!s.fault}
+            />
+            <p className="joystick-hint">
+              {mission
+                ? "Finish or cancel the mission to drive manually."
+                : robot.mode === "manual"
+                  ? "Hold and drag to drive. Release to stop."
+                  : "Enable manual control to use the joystick."}
+              <small>Keyboard: arrow keys or W A S D while focused</small>
+            </p>
+            <div className="pilot-motion">
+              <span>
+                <Navigation size={14} />
+                {Math.abs(robot.speed).toFixed(2)}
+                <small>m/s</small>
+              </span>
+              <span>
+                <Compass size={14} />
+                {Math.round(heading)}
+                <small>degrees</small>
+              </span>
+            </div>
+            <button className="stop-button" onClick={() => s.inject("stop")}>
+              <CircleStop size={17} />
+              Stop movement
             </button>
-          </div>
-          <Joystick
-            disabled={driving || robot.mode !== "manual" || !!s.fault}
-          />
-          <p className="joystick-hint">
-            {mission
-              ? "Finish or cancel the mission to drive manually."
-              : robot.mode === "manual"
-                ? "Hold and drag to drive. Release to stop."
-                : "Enable manual control to use the joystick."}
-            <small>Keyboard: arrow keys or W A S D while focused</small>
-          </p>
-          <div className="pilot-motion">
-            <span>
-              <Navigation size={14} />
-              {Math.abs(robot.speed).toFixed(2)}
-              <small>m/s</small>
-            </span>
-            <span>
-              <Compass size={14} />
-              {Math.round(heading)}
-              <small>degrees</small>
-            </span>
-          </div>
-          <button className="stop-button" onClick={() => s.inject("stop")}>
-            <CircleStop size={17} />
-            Stop movement
-          </button>
-          {s.fault && (
-            <button
-              className="text-button full"
-              onClick={() => {
-                s.clearFault();
-                notify("Fault reset. Enable control when ready.");
-              }}
-            >
-              <RotateCcw size={14} />
-              Reset {s.fault.replaceAll("-", " ")}
-            </button>
-          )}
-        </section>
+            {s.fault && (
+              <button
+                className="text-button full"
+                onClick={() => {
+                  s.clearFault();
+                  notify("Fault reset. Enable control when ready.");
+                }}
+              >
+                <RotateCcw size={14} />
+                Reset {s.fault.replaceAll("-", " ")}
+              </button>
+            )}
+          </section>
+        )}
         <section className="panel location-panel">
           <div className="pilot-control-title">
             <span>
@@ -255,18 +277,25 @@ export default function RobotConsole({
                 : `≈ ${Math.round(robot.battery * 1.8)} min available`}
             </span>
           </div>
-          <label className="toggle-row">
-            <span>
-              <b>Automatic charging</b>
-              <small>Return to dock at 20% battery.</small>
-            </span>
-            <input
-              type="checkbox"
-              aria-label="Automatic charging"
-              checked={robot.autoCharge}
-              onChange={(e) => s.autoCharge(e.target.checked)}
-            />
-          </label>
+          {!readOnly ? (
+            <label className="toggle-row">
+              <span>
+                <b>Automatic charging</b>
+                <small>Return to dock at 20% battery.</small>
+              </span>
+              <input
+                type="checkbox"
+                aria-label="Automatic charging"
+                checked={robot.autoCharge}
+                onChange={(e) => s.autoCharge(e.target.checked)}
+              />
+            </label>
+          ) : (
+            <p className="robot-notice">
+              Automatic charging: {robot.autoCharge ? "Enabled" : "Disabled"}.
+              Docking is controlled in User mode.
+            </p>
+          )}
           <div
             className={`dock-stages ${["returning", "charging"].includes(robot.mode) ? "docking" : ""}`}
           >
@@ -295,44 +324,32 @@ export default function RobotConsole({
               Charge
             </span>
           </div>
-          <button
-            className="button primary full"
-            onClick={() =>
-              act(() =>
-                ["returning", "charging"].includes(robot.mode)
-                  ? s.undock()
-                  : s.charge(),
-              )
-            }
-            disabled={!!s.fault}
-          >
-            {["returning", "charging"].includes(robot.mode) ? (
-              <>
-                <X size={15} />
-                {robot.mode === "charging"
-                  ? "Stop charging / undock"
-                  : "Cancel dock return"}
-              </>
-            ) : (
-              <>
-                <BatteryCharging size={16} />
-                Return to charge
-              </>
-            )}
-          </button>
-          {s.settings.role === "admin" && (
-            <label className="battery-test">
-              Charge reserve test <span>{Math.round(robot.battery)}%</span>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                step="1"
-                aria-label="Demo battery level"
-                value={robot.battery}
-                onChange={(e) => s.setBattery(Number(e.target.value))}
-              />
-            </label>
+          {!readOnly && (
+            <button
+              className="button primary full"
+              onClick={() =>
+                act(() =>
+                  ["returning", "charging"].includes(robot.mode)
+                    ? s.undock()
+                    : s.charge(),
+                )
+              }
+              disabled={!!s.fault}
+            >
+              {["returning", "charging"].includes(robot.mode) ? (
+                <>
+                  <X size={15} />
+                  {robot.mode === "charging"
+                    ? "Stop charging / undock"
+                    : "Cancel dock return"}
+                </>
+              ) : (
+                <>
+                  <BatteryCharging size={16} />
+                  Return to charge
+                </>
+              )}
+            </button>
           )}
           <p className="robot-notice">{robot.notice}</p>
         </section>
