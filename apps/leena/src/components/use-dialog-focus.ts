@@ -12,7 +12,7 @@ export function useDialogFocus(
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    ref.current?.focus();
+    ref.current?.focus({ preventScroll: true });
     const handle = (e: KeyboardEvent) => {
       if (e.key === "Escape") close.current();
       if (e.key !== "Tab") return;
@@ -47,7 +47,7 @@ export function useDialogFocus(
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener("keydown", handle);
-      previous?.focus();
+      previous?.focus({ preventScroll: true });
     };
   }, [ref]);
 }

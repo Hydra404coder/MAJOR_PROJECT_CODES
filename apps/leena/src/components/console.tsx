@@ -1,6 +1,7 @@
 "use client";
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -218,12 +219,17 @@ export default function Console() {
     const t = setTimeout(() => setToast(""), 4500);
     return () => clearTimeout(t);
   }, [toast]);
+  useLayoutEffect(() => {
+    if (state.hydrated)
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [view, admin, state.scene, state.hydrated]);
   const openMission = (id: TemplateId) => {
     if (useWorkspace.getState().settings.role === "admin") return;
     setSelected(id);
     setDestinations([scene.stations[1].id]);
   };
   const navigate = (next: View) => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     setView(next);
     if (next !== "workspace" && useWorkspace.getState().robot.mode === "manual")
       useWorkspace.getState().manual(false);
@@ -241,7 +247,8 @@ export default function Console() {
     act(() => {
       state.start(template, ids);
       setSelected(null);
-      setView("workspace");
+      setAssistant(false);
+      navigate("workspace");
       notify("Your mission is underway.");
     });
   const completed = state.missions.filter((m) => m.status === "completed");
@@ -492,7 +499,7 @@ export default function Console() {
               <button
                 className="button primary heading-action"
                 onClick={() => {
-                  setView("missions");
+                  navigate("missions");
                 }}
               >
                 <Plus size={17} />
@@ -868,7 +875,7 @@ export default function Console() {
                         <p>Choose a mission to see your robot in motion.</p>
                         <button
                           className="button primary"
-                          onClick={() => setView("missions")}
+                          onClick={() => navigate("missions")}
                         >
                           Explore missions <ArrowRight size={15} />
                         </button>
@@ -1243,7 +1250,7 @@ export default function Console() {
               onClick={() => {
                 state.reset();
                 setResetDialog(false);
-                setView("overview");
+                navigate("overview");
                 setHistoryItem(null);
                 setAssistant(false);
                 notify("A fresh workspace, ready for you.");

@@ -50,10 +50,15 @@ export function WorkspaceMode({
       <div className="workspace-mode-copy">
         <span className="mode-label">{admin ? "ADMIN MODE" : "USER MODE"}</span>
         <h2>{admin ? "Monitor. Review. Update." : "Plan. Drive. Explore."}</h2>
-        <p>
+        <p className="mode-description-full">
           {admin
             ? "View robot activity and update workspace configuration. Mission commands and driving are available in User mode only."
             : "Run missions, drive the robot, and review your activity. Workspace configuration lives in Admin mode."}
+        </p>
+        <p className="mode-description-short">
+          {admin
+            ? "View activity. Update configuration."
+            : "Your missions, driving, and activity."}
         </p>
         <div
           className="mode-capabilities"
