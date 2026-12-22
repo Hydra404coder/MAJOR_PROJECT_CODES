@@ -1,4 +1,4 @@
-﻿import { downloadCsv } from "./csv.js";
+import { downloadCsv } from "./csv.js";
 import "./assistant.js";
 
 document.querySelector(".ask").onclick = () =>
@@ -6,7 +6,6 @@ document.querySelector(".ask").onclick = () =>
     document.getElementById("navbarResponsive"),
   )?.hide();
 if (document.getElementById("overview")) {
-  await import("./overview.js");
   const legacy = {
     "#prototypes": "/prototypes/",
     "#simulation": "/workspace/",
@@ -14,7 +13,6 @@ if (document.getElementById("overview")) {
   };
   if (legacy[location.hash]) location.replace(legacy[location.hash]);
 }
-if (document.getElementById("drawing")) await import("./gallery.js");
 if (document.getElementById("delivery")) {
   await import("./workspace.js");
   await import("./operator.js");

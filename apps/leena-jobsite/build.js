@@ -196,6 +196,7 @@ for (const [index, [key, label, heading, kicker]] of pages.entries()) {
 <link rel="preload" href="/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/agency.css"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/pages.css">
 <link rel="stylesheet" href="/operator.css">
+${!key ? '<script type="module" src="/overview.js"></script>' : key === "prototypes" ? '<script type="module" src="/gallery.js"></script>' : ""}
 <script defer src="/bootstrap.js"></script><script defer src="/agency.js"></script><script type="module" src="/main.js"></script>
 </head><body id="page-top" class="${key ? "sub " + key : "home"}">
 <!-- Adapted from Start Bootstrap Agency v7.0.12, MIT (agency-license.txt) -->
