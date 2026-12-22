@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
-    "build": "next build --webpack",
+    "build": "npm run build --prefix ../leena-jobsite && node prepare-jobsite.mjs && next build --webpack",
     "start": "next start",
     "lint": "node node_modules/eslint/bin/eslint.js .",
     "typecheck": "tsc --noEmit",

@@ -29,7 +29,7 @@
 
 ## Construction site simulator
 
-Open [LEENA Jobsite](apps/leena-jobsite) for the six-page project presentation and 3D construction site. Dispatch a delivery, take manual control, and export the route for inspection. The simulation runs in the browser without credentials.
+Visit [LEENA Jobsite](https://leena-major-project.vercel.app/) or browse [the source](apps/leena-jobsite) for the six-page project presentation and 3D construction site. Dispatch a delivery, take manual control, and export the route for inspection. The simulation runs in the browser without credentials.
 
 From the repository root, use Node.js 22.13 or later.
 
@@ -190,7 +190,7 @@ Recorded static-analysis and simulator results in the dissertation apply to thos
 
 ## Checks & production build
 
-Run from `apps/leena`:
+Run from `apps/leena`. The production build serves Jobsite at `/` and the original mission console at `/console`.
 
 ```bash
 npm run typecheck
@@ -198,6 +198,7 @@ npm run lint
 npm test
 npx playwright install chromium
 npm run test:browser
+npm ci --prefix ../leena-jobsite --omit=dev
 npm run build
 npm start
 ```
@@ -215,7 +216,8 @@ Import this repository and use:
 | Root directory | `apps/leena` |
 | Framework | Next.js |
 | Node.js | `22.x` |
-| Install command | `npm install` |
+| Install command | Use `apps/leena/vercel.json` |
+| Include files outside the root directory | Enabled |
 | Build command | `npm run build` |
 
 Add the optional provider variables in the deployment's server environment. Before public use, configure shared rate limits and provider spend limits. User/Admin switching is a demo control; production access needs authentication and authorization.

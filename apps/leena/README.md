@@ -36,8 +36,8 @@ Open http://localhost:3000. Manual missions work without any credentials. Add ke
 1. Use the [project repository](https://github.com/Zaidnaz/MAJOR_PROJECT_CODES). The root [README](../../README.md) introduces the project and credits the team.
 2. Import the repository into Vercel. Set **Root Directory** to **apps/leena**, framework to **Next.js**, and Node.js to **22.x**.
 3. Add `OPENAI_API_KEY`, `OPENAI_MODEL`, and `SARVAM_API_KEY` as server environment variables. Optional Sarvam overrides are listed in `.env.example`.
-4. Build command: `npm run build`. Install command: `npm install`.
-5. Before sharing publicly, configure Vercel Firewall rate limiting for `/api/assistant` and `/api/speech/*`, plus provider spend limits. The app has origin checks, input limits, timeouts, and a best-effort per-instance limiter; that limiter does not coordinate across serverless instances. Demo role switching is not authentication.
+4. Keep the install and build commands from `vercel.json`. Include source files outside the root directory so the build can read `../leena-jobsite`. The production homepage serves the construction site. Open `/console` to use the original mission console.
+5. Before sharing publicly, configure Vercel Firewall rate limiting for `/api/*`, plus provider spend limits. The app has origin checks, input limits, timeouts, and a best-effort per-instance limiter; that limiter does not coordinate across serverless instances. Demo role switching is not authentication.
 
 No database is needed. Browser data is device-specific. AI requests send recent conversation and mission context to OpenAI; recordings go to Sarvam only when you request transcription. Raw recordings are not saved by the app.
 
@@ -57,6 +57,7 @@ npm run lint
 npm test
 npx playwright install chromium
 npm run test:browser
+npm ci --prefix ../leena-jobsite --omit=dev
 npm run build
 ```
 
