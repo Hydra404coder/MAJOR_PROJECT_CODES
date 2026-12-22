@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+out/
+playwright-report/
+test-results/
+*.tsbuildinfo
+leena-source.zip
+.dist/
+*.log

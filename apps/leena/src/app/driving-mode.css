@@ -1,0 +1,590 @@
+.gamepad-launch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px 20px;
+  margin-bottom: 20px;
+  background: #dce6d2;
+  border: 1px solid #c0cfaf;
+  border-radius: 9px;
+}
+.gamepad-launch > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #4b653a;
+}
+.gamepad-launch b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2f4526;
+}
+.gamepad-launch small {
+  display: block;
+  font-size: 10px;
+  margin-top: 5px;
+}
+.gamepad-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #111b16;
+  overflow: hidden;
+  touch-action: none;
+  color: #e5eddb;
+  font-family: Inter, sans-serif;
+  outline: none;
+}
+.gamepad-overlay::backdrop {
+  background: #111b16;
+}
+.gamepad-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 65px minmax(0, 1fr) 76px;
+  overflow: hidden;
+  background: #17231b;
+  isolation: isolate;
+}
+.gamepad-stage.is-rotated {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.gamepad-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 max(24px, env(safe-area-inset-right));
+  background: #19271e;
+  border-bottom: 1px solid #42543a;
+  z-index: 4;
+}
+.gamepad-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  color: #e9f0df;
+}
+.gamepad-brand svg {
+  color: #a9c68a;
+}
+.gamepad-brand small {
+  display: block;
+  font-family: Inter, sans-serif;
+  font-size: 7px;
+  letter-spacing: 1.3px;
+  color: #a9b99b;
+  margin-top: 3px;
+}
+.gamepad-environment {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #bfccb1;
+  font-size: 11px;
+}
+.gamepad-environment i,
+.gamepad-optical-label i {
+  height: 5px;
+  width: 5px;
+  background: #b0cf8b;
+  border-radius: 50%;
+}
+.gamepad-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.gamepad-actions > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #c5d7b3;
+  white-space: nowrap;
+}
+.gamepad-icon {
+  min-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #d4dfc8;
+  background: #263a29;
+  border: 1px solid #40573a;
+  border-radius: 8px;
+}
+.gamepad-icon:hover {
+  background: #334c32;
+}
+.gamepad-view {
+  position: relative;
+  grid-row: 2;
+  overflow: hidden;
+  min-height: 0;
+  background: #233429;
+}
+.gamepad-view canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gamepad-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #11201988,
+    transparent 30%,
+    transparent 70%,
+    #11201988
+  );
+  pointer-events: none;
+}
+.gamepad-optical-label {
+  position: absolute;
+  top: 16px;
+  left: 26px;
+  right: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: #dbe9cd;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 3px #111;
+  z-index: 1;
+}
+.gamepad-optical-label > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.gamepad-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #dcecc35c;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.gamepad-crosshair::after,
+.gamepad-crosshair::before {
+  content: "";
+  position: absolute;
+  background: #dcecc3aa;
+}
+.gamepad-crosshair::after {
+  width: 1px;
+  height: 8px;
+  left: 15px;
+  top: 11px;
+}
+.gamepad-crosshair::before {
+  width: 8px;
+  height: 1px;
+  left: 11px;
+  top: 15px;
+}
+.gamepad-telemetry {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  background: #16271ee6;
+  border: 1px solid #54674577;
+  border-radius: 7px;
+  padding: 12px 18px;
+  z-index: 2;
+  color: #dce8ce;
+  white-space: nowrap;
+  font-size: 11px;
+  font-family: monospace;
+}
+.gamepad-telemetry > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gamepad-stick {
+  position: absolute;
+  bottom: 112px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gamepad-left {
+  left: clamp(25px, 5vw, 100px);
+}
+.gamepad-right {
+  right: clamp(25px, 5vw, 100px);
+}
+.gamepad-stick-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #dae7cc;
+  text-shadow: 0 1px 5px #101d11;
+}
+.gamepad-stick kbd,
+.gamepad-brake kbd {
+  background: #243b28;
+  border: 1px solid #526847;
+  border-radius: 4px;
+  padding: 3px 5px;
+  color: #b8cfa5;
+  letter-spacing: 0;
+  font-size: 8px;
+  font-family: Inter, sans-serif;
+  font-weight: 600;
+}
+.gamepad-stick > small {
+  color: #b1c89b;
+  text-shadow: 0 1px 3px #0d1b10;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+.dual-thumbstick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 18vw, 220px);
+  height: clamp(150px, 18vw, 220px);
+  background: radial-gradient(
+    circle,
+    #2d4431b3 40%,
+    #15291bd9 41%,
+    #203724e6 69%
+  );
+  border: 1px solid #819c6577;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 25px #10251388,
+    0 8px 35px #07120b33;
+  touch-action: none;
+  cursor: grab;
+}
+.dual-thumbstick:active {
+  cursor: grabbing;
+}
+.dual-thumbstick.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.dual-thumbstick > svg {
+  position: absolute;
+  color: #a3bf84;
+  pointer-events: none;
+}
+.pad-up {
+  top: 12px;
+}
+.pad-down {
+  bottom: 12px;
+}
+.pad-left {
+  left: 12px;
+}
+.pad-right {
+  right: 12px;
+}
+.pad-track {
+  position: absolute;
+  background: #a1be7d29;
+  pointer-events: none;
+  border-radius: 10px;
+}
+.pad-track.vertical {
+  height: 68%;
+  width: 3px;
+}
+.pad-track.horizontal {
+  width: 68%;
+  height: 3px;
+}
+.dual-knob {
+  width: 34%;
+  height: 34%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #b6ca9e, #688853);
+  border: 1px solid #c4d8ac;
+  border-radius: 50%;
+  box-shadow:
+    0 6px 15px #0a190b99,
+    inset 0 1px 3px #ffffff66;
+  pointer-events: none;
+}
+.dual-knob > span {
+  width: 25%;
+  height: 25%;
+  border: 1px solid #3b5b2e88;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 3px #36502c77;
+}
+.gamepad-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px max(24px, env(safe-area-inset-right));
+  background: #19271e;
+  border-top: 1px solid #42543a;
+  z-index: 4;
+}
+.gamepad-speed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d2e2c3;
+  background: #29402a;
+  border: 1px solid #506d41;
+  border-radius: 7px;
+  padding: 10px 13px;
+  min-height: 44px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.gamepad-speed span {
+  color: #aac491;
+  font-size: 10px;
+  font-family: monospace;
+}
+.gamepad-brake {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 145px;
+  padding: 10px 18px;
+  background: #713f32;
+  border: 1px solid #ba8067;
+  border-radius: 7px;
+  color: #ffe8d7;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.gamepad-brake kbd {
+  background: #5f342a;
+  border-color: #a7715c;
+  color: #edc6ac;
+}
+.gamepad-help {
+  font-size: 10px;
+  color: #b5c4a6;
+  max-width: 270px;
+  line-height: 1.7;
+  text-align: right;
+}
+.gamepad-held {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  background: #102017dd;
+  color: #d6e6c7;
+}
+.gamepad-held b {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 24px;
+}
+.gamepad-held > span {
+  font-size: 12px;
+  color: #b2c39f;
+  text-align: center;
+  max-width: 300px;
+}
+.gamepad-held button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 15px;
+  background: #4b653b;
+  border: 1px solid #8aaa68;
+  border-radius: 6px;
+  font-weight: 600;
+  color: #e4f0d8;
+  margin-top: 8px;
+}
+.gamepad-overlay button:focus-visible {
+  outline: 2px solid #c5e09f;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .gamepad-launch {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 16px;
+    gap: 14px;
+  }
+  .gamepad-launch .button {
+    width: 100%;
+    min-height: 44px;
+  }
+  .gamepad-launch small {
+    font-size: 9px;
+  }
+}
+@media (max-height: 600px), (max-width: 900px) {
+  .gamepad-stage {
+    grid-template-rows: 53px minmax(0, 1fr) 58px;
+  }
+  .gamepad-top {
+    padding: 0 18px;
+    gap: 10px;
+  }
+  .gamepad-brand {
+    font-size: 16px;
+    gap: 8px;
+  }
+  .gamepad-brand small {
+    font-size: 6px;
+  }
+  .gamepad-environment {
+    font-size: 10px;
+  }
+  .gamepad-actions {
+    gap: 8px;
+  }
+  .gamepad-actions > span {
+    font-size: 10px;
+  }
+  .gamepad-icon {
+    min-width: 38px;
+    height: 38px;
+  }
+  .gamepad-stick {
+    bottom: 80px;
+    gap: 8px;
+  }
+  .dual-thumbstick {
+    width: 145px;
+    height: 145px;
+  }
+  .gamepad-left {
+    left: 26px;
+  }
+  .gamepad-right {
+    right: 26px;
+  }
+  .gamepad-stick-title {
+    font-size: 8px;
+    letter-spacing: 1.3px;
+  }
+  .gamepad-stick > small {
+    font-size: 7px;
+  }
+  .gamepad-bottom {
+    padding: 7px 18px;
+    gap: 12px;
+  }
+  .gamepad-speed {
+    gap: 7px;
+    font-size: 10px;
+    padding: 8px 10px;
+    min-height: 40px;
+  }
+  .gamepad-speed span {
+    font-size: 9px;
+  }
+  .gamepad-brake {
+    min-width: 120px;
+    min-height: 40px;
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+  .gamepad-help {
+    font-size: 8px;
+    max-width: 210px;
+  }
+  .gamepad-telemetry {
+    font-size: 9px;
+    bottom: 14px;
+    padding: 9px 12px;
+    gap: 14px;
+  }
+  .gamepad-optical-label {
+    top: 11px;
+    left: 18px;
+    right: 18px;
+    font-size: 8px;
+  }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  .gamepad-stage.is-rotated {
+    grid-template-rows: 53px minmax(0, 1fr) 58px;
+  }
+  .gamepad-stage.is-rotated .dual-thumbstick {
+    width: 145px;
+    height: 145px;
+  }
+  .gamepad-stage.is-rotated .gamepad-left {
+    left: 26px;
+  }
+  .gamepad-stage.is-rotated .gamepad-right {
+    right: 26px;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .gamepad-stage {
+    grid-template-rows: 48px minmax(0, 1fr) 52px;
+  }
+  .dual-thumbstick {
+    width: 123px;
+    height: 123px;
+  }
+  .gamepad-stick {
+    bottom: 70px;
+    gap: 5px;
+  }
+  .gamepad-stick-title {
+    font-size: 7px;
+  }
+  .gamepad-stick > small {
+    display: none;
+  }
+  .gamepad-brand small {
+    display: none;
+  }
+  .gamepad-telemetry span:last-child {
+    display: none;
+  }
+}
